@@ -42,6 +42,14 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(app.filter_connections(rows, '.20')[0], self.test)
         self.assertEqual(app.filter_connections(rows, 'synthetic-secret'), [])
 
+    def test_side_panel_shows_saved_password_in_clear_text(self):
+        text = ''.join(fragment for _, fragment in app.connection_detail(self.dev))
+        self.assertIn(self.dev.password, text)
+        self.assertNotIn('已保存密码', text)
+        text = ''.join(fragment for _, fragment in app.connection_detail(self.test))
+        self.assertIn('未保存密码', text)
+        self.assertNotIn('已保存密码', text)
+
     def test_clipboard_before_process_and_password_absent_from_arguments(self):
         events = []
         def copy(value):

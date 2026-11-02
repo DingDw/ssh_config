@@ -197,8 +197,23 @@ class SelectionState:
     index: int = 0
 
 
+def connection_detail(connection: Connection) -> list[tuple[str, str]]:
+    """Build the side-panel lines; a configured password is shown verbatim."""
+    return [
+        ("class:eyebrow", "\n  当前选择\n\n"),
+        ("class:detail-name", f"  {connection.name}\n\n"),
+        ("class:muted", "  主机\n"), ("class:detail-value", f"  {connection.host}\n\n"),
+        ("class:muted", "  用户\n"), ("class:detail-value", f"  {connection.username}\n\n"),
+        ("class:muted", "  端口\n"), ("class:detail-value", f"  {connection.port}\n\n"),
+        ("class:muted", "  认证\n"),
+        (("class:accent", f"  {connection.password}\n") if connection.password
+         else ("class:warning", "  未保存密码\n")),
+        ("class:muted", "\n  " + ("Enter 在新标签页连接" if os.environ.get("ZELLIJ_SESSION_NAME") else "Enter 在当前终端连接")),
+    ]
+
+
 def make_selector(connections: list[Connection], state: SelectionState, status: str):
-    """Render a responsive connection browser without ever rendering credentials."""
+    """Render a responsive browser; the side panel exposes the saved password."""
     try:
         from prompt_toolkit import Application
         from prompt_toolkit.application.current import get_app
@@ -299,18 +314,7 @@ def make_selector(connections: list[Connection], state: SelectionState, status: 
     def detail():
         if not matches:
             return [("class:muted", "\n  暂无选中连接")]
-        connection = matches[state.index]
-        return [
-            ("class:eyebrow", "\n  当前选择\n\n"),
-            ("class:detail-name", f"  {connection.name}\n\n"),
-            ("class:muted", "  主机\n"), ("class:detail-value", f"  {connection.host}\n\n"),
-            ("class:muted", "  用户\n"), ("class:detail-value", f"  {connection.username}\n\n"),
-            ("class:muted", "  端口\n"), ("class:detail-value", f"  {connection.port}\n\n"),
-            ("class:muted", "  认证\n"),
-            ("class:accent" if connection.password else "class:warning",
-             "  已保存密码\n" if connection.password else "  未保存密码\n"),
-            ("class:muted", "\n  " + ("Enter 在新标签页连接" if os.environ.get("ZELLIJ_SESSION_NAME") else "Enter 在当前终端连接")),
-        ]
+        return connection_detail(matches[state.index])
 
     def summary():
         return [("class:muted", "  CONNECTIONS  "), ("class:accent", f"{len(matches):02d}"),
