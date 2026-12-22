@@ -387,6 +387,13 @@
       "password": "Sztest898!"
     },
     {
+      "name": "koca@10.201.65.147",
+      "host": "10.201.65.147",
+      "port": 22,
+      "username": "koca",
+      "password": "SZking998"
+    },
+    {
       "name": "koca@10.203.60.84",
       "host": "10.203.60.84",
       "port": 22,
